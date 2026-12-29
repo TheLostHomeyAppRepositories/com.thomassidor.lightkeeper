@@ -119,6 +119,8 @@ describe('onInit', () => {
     let luminance = 0;
     const noteCatalogChange = app.luminance.noteCatalogChange.bind(app.luminance);
     app.luminance.noteCatalogChange = () => { luminance += 1; noteCatalogChange(); };
+    let lists = 0;
+    app.lightsLists.noteCatalogChange = () => { lists += 1; };
     let curves = 0;
     let daylights = 0;
     app.curves.onCatalogChange = async () => { curves += 1; };
@@ -128,6 +130,7 @@ describe('onInit', () => {
     await settle(2);
 
     assert.deepEqual(dispatched.map(d => d.to), ['controller-catalogue', 'schedule-catalogue']);
+    assert.equal(lists, 1, 'and the list of lights in each device\'s Settings');
     assert.deepEqual([curves, daylights, luminance], [1, 1, 1],
       'the sensor service too: a sensor\'s availability arrives on these device events');
     await app.onUninit();

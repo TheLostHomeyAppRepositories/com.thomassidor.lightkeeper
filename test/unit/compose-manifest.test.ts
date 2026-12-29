@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { ALL_VALUE_CAPABILITIES, PUBLISHED_DECIMALS } from '../../lib/runtime/published-values';
 import { CONTROL_SETTING, RETIRED_CONTROL_CAPABILITY } from '../../lib/pairing/control-choice';
 import { TRANSITION_SETTING, CONFIRM_ON_SETTING } from '../../lib/devices/device-lifecycle';
+import { LIGHTS_SETTING } from '../../lib/devices/lights-list';
 import { TRANSITIONS } from '../../lib/support/interpolate';
 
 /**
@@ -237,12 +238,12 @@ describe('app.json is generated from .homeycompose/', () => {
     assert.equal(manifest.capabilities[RETIRED_CONTROL_CAPABILITY], undefined);
 
     const carriers = drivers.filter(d => Array.isArray(d.settings) && d.settings.length > 0);
-    assert.deepEqual(carriers.map(d => d.id).sort(), ['circadian', 'curve', 'daylight', 'schedule']);
+    assert.deepEqual(carriers.map(d => d.id).sort(), ['circadian', 'controller', 'curve', 'daylight', 'schedule']);
     for (const driver of carriers) {
-      if (driver.id === 'schedule') continue; // its one setting has its own test below
+      if (driver.id === 'schedule' || driver.id === 'controller') continue; // each has its own test below
       const settings = driver.settings as Array<Record<string, any>>;
-      assert.deepEqual(settings.map(s => s.id), [CONTROL_SETTING, TRANSITION_SETTING], driver.id);
-      const [control, transition] = settings;
+      assert.deepEqual(settings.map(s => s.id), [LIGHTS_SETTING, CONTROL_SETTING, TRANSITION_SETTING], driver.id);
+      const [, control, transition] = settings;
       assert.equal(control!.type, 'dropdown');
       assert.equal(control!.value, 'after');
       assert.deepEqual(ids(control!.values),
@@ -258,12 +259,25 @@ describe('app.json is generated from .homeycompose/', () => {
    * an absent key is how every schedule paired before 1.1.0 reads, and the
    * checkbox must say the same thing as the plan for a device never touched.
    */
-  test('a schedule carries "Check that lights came on", unticked, and nothing else', () => {
+  test('a schedule carries "Check that lights came on", unticked, beside its lights', () => {
     const schedule = (manifest.drivers as Array<Record<string, any>>).find(d => d.id === 'schedule')!;
     const settings = schedule.settings as Array<Record<string, any>>;
-    assert.deepEqual(settings.map(s => s.id), [CONFIRM_ON_SETTING]);
-    assert.equal(settings[0]!.type, 'checkbox');
-    assert.equal(settings[0]!.value, false);
+    assert.deepEqual(settings.map(s => s.id), [LIGHTS_SETTING, CONFIRM_ON_SETTING]);
+    assert.equal(settings[1]!.type, 'checkbox');
+    assert.equal(settings[1]!.value, false);
+  });
+
+  /**
+   * `label` is what makes the row read-only: any other type would offer an edit
+   * the device layer ignores. Repair is where the lights are chosen.
+   */
+  test('every driver opens its Settings with the read-only list of lights', () => {
+    for (const driver of manifest.drivers as Array<Record<string, any>>) {
+      assert.equal(driver.settings[0].id, LIGHTS_SETTING, driver.id);
+      assert.equal(driver.settings[0].type, 'label', driver.id);
+    }
+    const remote = (manifest.drivers as Array<Record<string, any>>).find(d => d.id === 'controller')!;
+    assert.equal(remote.settings.length, 1, 'a Light Remote has nothing to choose there');
   });
 
   /**

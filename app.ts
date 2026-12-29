@@ -7,6 +7,7 @@ import Homey from 'homey';
 import { CredentialService } from './lib/credential-service';
 import { HomeyApiService } from './lib/homey-api-service';
 import { DeviceCatalog } from './lib/device-catalog';
+import { LightsListRefresher } from './lib/devices/lights-list';
 import { SourceDiscoveryService } from './lib/source-discovery-service';
 import { FlowCardCatalogue } from './lib/flow-card-catalogue';
 import { FlowBridgeManager } from './lib/bridge/flow-bridge-manager';
@@ -124,6 +125,9 @@ const LightkeeperAppImpl = class LightkeeperApp extends Homey.App {
    */
   lights!: FlowLightWriter;
 
+  /** Keeps the "Lights" row in every device's Settings true when a lamp is renamed or moves room. */
+  lightsLists!: LightsListRefresher;
+
   /**
    * Last received events. A generated Flow that fires but produces no
    * light change is otherwise undiagnosable from outside: this records whether
@@ -233,6 +237,7 @@ const LightkeeperAppImpl = class LightkeeperApp extends Homey.App {
 
     this.api = new HomeyApiService(this.homey, this.credentials);
     this.catalog = new DeviceCatalog(this.api, this.homey.manifest.id);
+    this.lightsLists = new LightsListRefresher({ log: (...args) => this.log(...args) });
     this.cards = new FlowCardCatalogue(this.api);
     this.discovery = new SourceDiscoveryService(this.api, this.cards);
     this.bridge = new FlowBridgeManager(
@@ -377,6 +382,8 @@ const LightkeeperAppImpl = class LightkeeperApp extends Homey.App {
       // Coalesced like the registries are, inside the service: it used to
       // re-read on every event, each re-read forcing a catalogue refresh.
       this.luminance.noteCatalogChange();
+      // And the names in each device's Settings, which no runtime follows.
+      this.lightsLists.noteCatalogChange();
     });
 
     // A stored key must be re-checked after every restart, or pairing asks for
@@ -693,6 +700,9 @@ const LightkeeperAppImpl = class LightkeeperApp extends Homey.App {
      *   and shares nothing with a runtime. Its write queue is stopped before
      *   its first await, like a runtime's.
      */
+    // Synchronous, and before the runtimes: a refresh pending now would write to
+    // devices that are going away.
+    this.lightsLists?.stop();
     const stopping = [
       this.controllers?.destroyAll(),
       this.schedules?.destroyAll(),

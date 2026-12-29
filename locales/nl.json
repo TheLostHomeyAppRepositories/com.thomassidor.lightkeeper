@@ -346,6 +346,7 @@
     "roomCount": "__picked__ van __total__",
     "noRoom": "Geen kamer",
     "noneChosen": "Kies minstens één lamp",
+    "noneFound": "Geen gevonden",
     "capColour": "Kleur",
     "capTemperature": "Kleurtemperatuur",
     "capBrightness": "Alleen helderheid",

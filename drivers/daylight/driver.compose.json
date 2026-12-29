@@ -41,6 +41,9 @@
   },
   "settings": [
     {
+      "$extends": "lights"
+    },
+    {
       "$extends": "control",
       "values": [
         {

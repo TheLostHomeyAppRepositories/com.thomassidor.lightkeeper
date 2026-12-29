@@ -346,6 +346,7 @@
     "roomCount": "__picked__ av __total__",
     "noRoom": "Inget rum",
     "noneChosen": "Välj minst en lampa",
+    "noneFound": "Inga hittades",
     "capColour": "Färg",
     "capTemperature": "Färgtemperatur",
     "capBrightness": "Endast ljusstyrka",

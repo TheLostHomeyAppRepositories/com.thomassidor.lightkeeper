@@ -4,10 +4,12 @@ import assert from 'node:assert/strict';
 import {
   Device, fakeHomey, makeDevice, makeDriver, translate, FakePairSession, type FakeHomey,
 } from '../support/fake-homey';
-import { fakeApiClient, lamp } from '../support/fake-homey-api';
+import { fakeApiClient, lamp, realCatalog } from '../support/fake-homey-api';
 import { driverApp } from '../support/fake-lightkeeper-app';
 import { settle } from '../support/deferred';
+import { FakeTimers } from '../support/fake-timers';
 import { FlowBridgeManager } from '../../lib/bridge/flow-bridge-manager';
+import { CATALOG_COALESCE_MS, LightsListRefresher } from '../../lib/devices/lights-list';
 import { VALUE_CAPABILITIES } from '../../lib/runtime/published-values';
 import { RETIRED_CONTROL_CAPABILITY } from '../../lib/pairing/control-choice';
 import type { HomeyApiService } from '../../lib/homey-api-service';
@@ -141,11 +143,20 @@ function bridge(events: Event[], options: { removes?: (refs: Array<{ flowId: str
   };
 }
 
+/** What every device asks the app for, whichever type it is: one lamp, and nobody telling it of changes. */
+function lightsApp() {
+  return {
+    legacyBrightnessScale: () => 'natural',
+    catalog: realCatalog(fakeApiClient([lamp('l1', 'Sofa lamp')])),
+    lightsLists: new LightsListRefresher({ log: () => undefined }),
+  };
+}
+
 function device(Cls: any, id: string, store: Record<string, unknown>, app: Record<string, unknown>,
   capabilities: string[] = []) {
   // Every device asks the app which scale a stored plan was saved on before it
   // migrates it; natural, as every house before 1.0.0's release was by default.
-  const homey: FakeHomey = fakeHomey({ app: { legacyBrightnessScale: () => 'natural', ...app } });
+  const homey: FakeHomey = fakeHomey({ app: { ...lightsApp(), ...app } });
   const instance = makeDevice(Cls, homey, { id, name: 'Kitchen', store, capabilities });
   return instance as Device & Record<string, any>;
 }
@@ -390,7 +401,7 @@ for (const kind of SWITCHABLE) {
      * restart quarantines the device they were meant to adjust.
      */
     test(kind.name === 'schedule'
-      ? 'its one setting is "Check that lights came on", and no control or Transition'
+      ? 'its one choice is "Check that lights came on", and no control or Transition'
       : 'its Settings store a mode and a Transition its own validator reads back', async () => {
       const reg = registry([]);
       const instance = device(kind.Cls, `lk-${kind.name}-1`, { [kind.storeKey]: await kind.plan() },
@@ -398,7 +409,7 @@ for (const kind of SWITCHABLE) {
       await instance.onInit();
 
       if (kind.name === 'schedule') {
-        assert.deepEqual(instance.fake.settingsWrites, [{ confirmOn: false }], 'a plan from before 1.1.0 reads as off');
+        assert.deepEqual(instance.fake.settingsWrites, [{ confirmOn: false, lights: 'Sofa lamp' }], 'a plan from before 1.1.0 reads as off');
         const plan = structuredClone(instance.getStoreValue(kind.storeKey));
         await instance.onSettings({ oldSettings: {}, newSettings: { control: 'none' }, changedKeys: ['control'] });
         assert.deepEqual(instance.getStoreValue(kind.storeKey), plan, 'a type with no choice changes nothing');
@@ -441,10 +452,10 @@ for (const kind of SWITCHABLE) {
       });
 
       test('a device whose Settings already agree with its plan is not written to', async () => {
-        const homey: FakeHomey = fakeHomey({ app: { [kind.registryKey]: registry([]) } });
+        const homey: FakeHomey = fakeHomey({ app: { ...lightsApp(), [kind.registryKey]: registry([]) } });
         const instance = makeDevice(kind.Cls, homey, {
           id: `lk-${kind.name}-1`, store: { [kind.storeKey]: await kind.plan() },
-          capabilities: ['onoff'], settings: { control: 'after', transition: 'balanced' },
+          capabilities: ['onoff'], settings: { control: 'after', transition: 'balanced', lights: 'Sofa lamp' },
         }) as Device & Record<string, any>;
         await instance.onInit();
         assert.deepEqual(instance.fake.settingsWrites, []);
@@ -461,6 +472,52 @@ for (const kind of SWITCHABLE) {
     });
   });
 }
+
+describe('the Lights row in Settings', () => {
+  const kinds = [
+    ...SWITCHABLE,
+    {
+      name: 'controller', Cls: ControllerDevice, storeKey: 'profile', registryKey: 'controllers',
+      plan: async () => controllerProfile('remote-1', []),
+    },
+  ];
+  for (const kind of kinds) {
+    test(`a ${kind.name} names its lamps, follows a rename, and stops when it goes`, async () => {
+      const client = fakeApiClient([lamp('l1', 'Sofa lamp')]);
+      const catalog = realCatalog(client);
+      const timers = new FakeTimers();
+      const lightsLists = new LightsListRefresher({ log: () => undefined, timers });
+      await catalog.watch(() => lightsLists.noteCatalogChange());
+      const instance = device(kind.Cls, `lk-${kind.name}-1`, { [kind.storeKey]: await kind.plan() },
+        { [kind.registryKey]: registry([]), catalog, lightsLists }, ['onoff']);
+      await instance.onInit();
+      assert.equal(instance.fake.settings.lights, 'Sofa lamp');
+
+      const rename = async (name: string) => {
+        client.put(lamp('l1', name));
+        client.emitDevices('device.update');
+        timers.advance(CATALOG_COALESCE_MS);
+        await settle(10);
+      };
+      await rename('Reading lamp');
+      assert.equal(instance.fake.settings.lights, 'Reading lamp');
+
+      await instance.onUninit();
+      await rename('Hall lamp');
+      assert.equal(instance.fake.settings.lights, 'Reading lamp', 'nothing outlives the device');
+    });
+  }
+
+  test('a circadian light set to a whole room lists the lamps in it now', async () => {
+    const catalog = realCatalog(fakeApiClient([
+      lamp('l1', 'Sofa lamp'), lamp('l2', 'Desk lamp'), lamp('l3', 'Bedside', 'z-bedroom'),
+    ]));
+    const stored = { ...await plans.circadian(), target: { kind: 'zone', zoneId: 'z-living', includeSubzones: false } };
+    const instance = device(CircadianDevice, 'lk-circ-1', { circadian: stored }, { curves: registry([]), catalog }, ['onoff']);
+    await instance.onInit();
+    assert.equal(instance.fake.settings.lights, 'Desk lamp, Sofa lamp');
+  });
+});
 
 describe('the circadian registry adapter', () => {
   test('registers the EXPANDED plan as a circadian kind, and folds a runtime change back onto two ends', async () => {
