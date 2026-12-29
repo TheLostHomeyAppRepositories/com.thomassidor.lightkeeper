@@ -422,6 +422,7 @@
     "roomCount": "__picked__ من __total__",
     "noRoom": "بلا غرفة",
     "noneChosen": "اختر ضوءًا واحدًا على الأقل",
+    "noneFound": "لم يُعثر على أي ضوء",
     "capColour": "اللون",
     "capTemperature": "درجة حرارة اللون",
     "capBrightness": "السطوع فقط",

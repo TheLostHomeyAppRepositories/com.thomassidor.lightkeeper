@@ -236,6 +236,13 @@ class FakeOwner implements DeviceOwner<Plan, FakeRuntime> {
     return confirmOn ? { ...rest, confirmOn: true } : rest;
   }
 
+  /** The lamps behind the plan. Null is a catalogue that will not answer, which is the default. */
+  lights: string[] | null = null;
+  async lightNames(_plan: Plan): Promise<readonly string[]> {
+    if (!this.lights) throw new Error('no catalogue');
+    return this.lights;
+  }
+
   async setWarning(message: string | null): Promise<void> {
     this.warning = message;
     this.warnings.push(message);
@@ -1282,5 +1289,62 @@ describe('control mode and Transition in Settings', () => {
 
     await h.lifecycle.apply({ enabled: true, value: 'v', preStage: false, writesLights: false, transition: 'gradual' });
     assert.deepEqual(h.owner.settings, { control: 'none', transition: 'gradual' });
+  });
+});
+
+/** The read-only "Lights" row in Settings: a view of the plan's target, by name. */
+describe('the list of lights in Settings', () => {
+  const start = async (lights: string[] | null) => {
+    const h = harness();
+    h.owner.store.set('plan', { enabled: true, value: 'v' });
+    h.owner.lights = lights;
+    await h.lifecycle.init();
+    return h;
+  };
+
+  test('is written on init, sorted, and joined with the language\'s own separator', async () => {
+    const h = await start(['Sofa', 'Desk']);
+    assert.equal(h.owner.settings.lights, 'Deskunit.listSeparatorSofa');
+  });
+
+  test('says so when no light is left', async () => {
+    const h = await start([]);
+    assert.equal(h.owner.settings.lights, 'lights.noneFound');
+  });
+
+  test('a catalogue that will not answer leaves the row alone and the device running', async () => {
+    const h = harness();
+    h.owner.store.set('plan', { enabled: true, value: 'v', transition: 'quick' });
+    h.owner.settings = { lights: 'Desk' };
+    await h.lifecycle.init();
+    assert.deepEqual(h.owner.settings, { lights: 'Desk', transition: 'quick' }, 'the other settings are still written');
+    assert.ok(h.registry.get('lk-test-1'));
+  });
+
+  test('follows a Repair', async () => {
+    const h = await start(['Desk']);
+    h.owner.lights = ['Hall'];
+    await h.lifecycle.apply({ enabled: true, value: 'w' });
+    assert.equal(h.owner.settings.lights, 'Hall');
+  });
+
+  test('follows a rename, and an unchanged list is not written again', async () => {
+    const h = await start(['Desk', 'Sofa']);
+    const before = h.owner.settingsWrites.length;
+    h.owner.lights = ['Sofa', 'Desk'];
+    await h.lifecycle.refreshLights();
+    assert.equal(h.owner.settingsWrites.length, before, 'order is not a change: a write here would loop through device.update');
+    h.owner.lights = ['Sofa', 'Reading lamp'];
+    await h.lifecycle.refreshLights();
+    assert.equal(h.owner.settingsWrites.length, before + 1);
+    assert.match(String(h.owner.settings.lights), /^Reading lamp/);
+  });
+
+  test('a device with no running runtime is not refreshed', async () => {
+    const h = await start(['Desk']);
+    await h.registry.unregister('lk-test-1');
+    h.owner.lights = ['Hall'];
+    await h.lifecycle.refreshLights();
+    assert.equal(h.owner.settings.lights, 'Desk');
   });
 });

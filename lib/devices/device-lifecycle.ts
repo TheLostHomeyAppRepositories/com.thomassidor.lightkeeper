@@ -16,12 +16,13 @@ import {
   type ControlPlan,
 } from '../pairing/control-choice';
 import { isTransition, type Transition } from '../support/interpolate';
+import { LIGHTS_SETTING, lightsText } from './lights-list';
 
 /** The device setting beside `CONTROL_SETTING`, on the same three device types. */
 export const TRANSITION_SETTING = 'transition';
 
 /**
- * A schedule's "Check that lights came on" checkbox — the only setting a
+ * A schedule's "Check that lights came on" checkbox — the only choice a
  * schedule has, and the only BOOLEAN one in the app. See `SchedulePlan.confirmOn`.
  */
 export const CONFIRM_ON_SETTING = 'confirmOn';
@@ -229,6 +230,14 @@ export interface DeviceOwner<
   confirmOnOf(plan: TPlan): boolean | null;
   /** A copy of the plan with the check switched. Never called where the above is null. */
   withConfirmOn(plan: TPlan, confirmOn: boolean): TPlan;
+  /**
+   * The names of the lamps this plan drives right now, a room resolved to the
+   * lamps in it. For the read-only "Lights" row in Settings and nothing else.
+   *
+   * May reject: it reads the catalogue, and the caller treats that as "leave
+   * the row as it is".
+   */
+  lightNames(plan: TPlan): Promise<readonly string[]>;
 
   migrate(raw: unknown): PlanMigration<TPlan>;
   registry(): DeviceRegistry<TPlan, TRuntime>;
@@ -821,7 +830,10 @@ export class DeviceLifecycle<
    * before it is written, because this runs on every init.
    *
    * Nothing here may fail the caller. A device that stopped starting over its
-   * Settings page would stop driving the lights, which is its whole job.
+   * Settings page would stop driving the lights, which is its whole job. The
+   * list of lights is read behind a guard of its own, because it is the one
+   * value here that needs the catalogue: a Homey that will not answer costs that
+   * row, not the two beside it.
    */
   private async showSettings(plan: TPlan): Promise<void> {
     const wanted: Record<string, unknown> = {};
@@ -832,17 +844,51 @@ export class DeviceLifecycle<
     if (transition !== null) wanted[TRANSITION_SETTING] = transition;
     const confirmOn = this.owner.confirmOnOf(plan);
     if (confirmOn !== null) wanted[CONFIRM_ON_SETTING] = confirmOn;
+    Object.assign(wanted, await this.lightsRow(plan));
 
-    if (Object.keys(wanted).length > 0) {
-      try {
-        const current = this.owner.getSettings() ?? {};
-        const differs = Object.entries(wanted).some(([key, value]) => current[key] !== value);
-        if (differs) await this.owner.setSettings(wanted);
-      } catch (error) {
-        this.owner.error('Could not update the device settings:', messageOf(error));
-      }
-    }
+    await this.writeSettings(wanted);
     await this.showWarning(plan);
+  }
+
+  /** The "Lights" row's value, or nothing at all when the lamps cannot be read. */
+  private async lightsRow(plan: TPlan): Promise<Record<string, unknown>> {
+    try {
+      const names = await this.owner.lightNames(plan);
+      return {
+        [LIGHTS_SETTING]: names.length > 0
+          ? lightsText(names, this.owner.translate('unit.listSeparator'))
+          : this.owner.translate('lights.noneFound'),
+      };
+    } catch (error) {
+      this.owner.error('Could not read the names of the lights:', messageOf(error));
+      return {};
+    }
+  }
+
+  /** Write what differs from what Homey already holds, and never throw. */
+  private async writeSettings(wanted: Record<string, unknown>): Promise<void> {
+    try {
+      const current = this.owner.getSettings() ?? {};
+      const differs = Object.entries(wanted).some(([key, value]) => current[key] !== value);
+      if (differs) await this.owner.setSettings(wanted);
+    } catch (error) {
+      this.owner.error('Could not update the device settings:', messageOf(error));
+    }
+  }
+
+  /**
+   * A lamp or a room changed: bring the "Lights" row up to date.
+   *
+   * Only for a device whose runtime is registered. Without one the store may be
+   * a plan nothing has validated (see `loadPlan`), and a displaced device's id
+   * finds ANOTHER device's runtime, hence the check on both.
+   */
+  async refreshLights(): Promise<void> {
+    return this.operations.run(OPS, async () => {
+      if (this.displaced || !this.owner.registry().get(this.deviceId)) return;
+      const plan = this.storedPlan();
+      if (plan) await this.writeSettings(await this.lightsRow(plan));
+    });
   }
 
   /** The untested-"before" banner. A warning is a banner: it cannot fail anything. */

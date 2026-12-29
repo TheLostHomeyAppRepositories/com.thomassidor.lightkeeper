@@ -16,6 +16,11 @@
   },
   "class": "service",
   "capabilities": [],
+  "settings": [
+    {
+      "$extends": "lights"
+    }
+  ],
   "platforms": [
     "local"
   ],

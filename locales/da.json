@@ -346,6 +346,7 @@
     "roomCount": "__picked__ af __total__",
     "noRoom": "Intet rum",
     "noneChosen": "Vælg mindst ét lys",
+    "noneFound": "Ingen fundet",
     "capColour": "Farve",
     "capTemperature": "Farvetemperatur",
     "capBrightness": "Kun lysstyrke",

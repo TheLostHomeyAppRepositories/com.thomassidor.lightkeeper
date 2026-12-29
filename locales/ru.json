@@ -384,6 +384,7 @@
     "roomCount": "__picked__ из __total__",
     "noRoom": "Без комнаты",
     "noneChosen": "Выберите хотя бы один светильник",
+    "noneFound": "Не найдены",
     "capColour": "Цвет",
     "capTemperature": "Цветовая температура",
     "capBrightness": "Только яркость",

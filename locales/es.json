@@ -365,6 +365,7 @@
     "roomCount": "__picked__ de __total__",
     "noRoom": "Sin habitación",
     "noneChosen": "Elige al menos una luz",
+    "noneFound": "No se encontró ninguna",
     "capColour": "Color",
     "capTemperature": "Temperatura de color",
     "capBrightness": "Solo brillo",

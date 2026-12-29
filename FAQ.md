@@ -300,6 +300,12 @@ Yes. A Flow you filed somewhere yourself stays there — Lightkeeper only ever m
 its own Lightkeeper folder, never out of one of yours. A renamed Flow is reused in place; the name is
 deliberately not part of how a Flow is recognised.
 
+### Where can I see which lights a device works with?
+
+In the device's Settings: Devices → the device → the gear. The *Lights* row at the top names them,
+on every Lightkeeper device. It is there to read; to change the lights, open **Repair**. For a device
+set to a whole room it names the lights in that room now, and follows when one is added or moved.
+
 ### What happens if I add a lamp to a room a device points at?
 
 It follows. Zone targets resolve at the moment of use, not at the moment you save, so a lamp added to

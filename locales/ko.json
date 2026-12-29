@@ -327,6 +327,7 @@
     "roomCount": "__total__개 중 __picked__개",
     "noRoom": "방 없음",
     "noneChosen": "조명을 하나 이상 고르세요",
+    "noneFound": "찾을 수 없어요",
     "capColour": "색상",
     "capTemperature": "색온도",
     "capBrightness": "밝기만",

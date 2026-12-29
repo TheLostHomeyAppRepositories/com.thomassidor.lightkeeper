@@ -101,7 +101,8 @@ sensor's last week so you can pick sensible thresholds.
 </tr>
 </table>
 
-Every setup has a **Test** button that drives your real lights before you save.
+Every setup has a **Test** button that drives your real lights before you save. Afterwards, each
+device's Settings (the gear on its page) lists the lights it works with.
 
 The Light Remote and the light schedule work through Flows that Lightkeeper writes and maintains;
 point one at a room and lamps added later are picked up. Deleting the device deletes its Flows and
@@ -200,15 +201,16 @@ is shared only if you choose. [`docs/privacy.md`](docs/privacy.md) has the full 
 
 ## Changelog
 
-**1.1.3**
+**1.2.0**
 
-- **A Circadian light or Colour Curve Light works with bulbs that can only dim.** Their brightness
-  follows the day; a device with only such bulbs used to be unavailable.
-- **If brightness is switched off on such a device, it says which switch to turn on.**
-- **The light test on the last screen no longer says such a bulb "turned on when set".**
+- **Every device's Settings lists the lights it works with**, so you no longer open Repair to look.
+- **The list keeps up** when a light is renamed, changed in Repair, or moved into a room the device
+  covers.
+- **It is read-only.** You still choose the lights in Repair.
 
 | Version | What changed |
 |---|---|
+| **1.1.3** | A Circadian light or Colour Curve Light works with bulbs that can only dim |
 | **1.1.2** | The *Set lights* card no longer turns a light back down that you turned up right after it came on, and a Homey group counts as the lights in it |
 | **1.1.1** | The *Set lights* card leaves a light you changed by hand alone, with a choice to overrule it |
 | **1.1.0** | Light schedules can check that their lights came on, and say when one never did |

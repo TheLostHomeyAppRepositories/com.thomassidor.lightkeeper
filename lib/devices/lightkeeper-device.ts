@@ -9,6 +9,8 @@ import {
 } from './device-lifecycle';
 import type { ControllerState } from '../profiles/controller-profile';
 import type { ControlMode } from '../pairing/control-choice';
+import type { TargetSpec } from '../outputs/light-intent';
+import { targetLights } from '../pairing/target-picker';
 import type { Transition } from '../support/interpolate';
 import { translatorFor } from '../support/i18n';
 
@@ -75,6 +77,11 @@ export abstract class LightkeeperDevice<
   /** Overridden by a schedule, whose Settings carry "Check that lights came on". */
   confirmOnOf(_plan: TPlan): boolean | null { return null; }
   withConfirmOn(plan: TPlan, _confirmOn: boolean): TPlan { return plan; }
+  /** One answer for all five: every plan keeps its lamps at `target`, whatever else it holds. */
+  async lightNames(plan: TPlan): Promise<readonly string[]> {
+    const { target } = plan as { target: TargetSpec };
+    return (await targetLights(this.app.catalog, target)).map(light => light.name);
+  }
   withEnabled(plan: TPlan, _enabled: boolean): TPlan { return plan; }
   /** Overridden by the two types that own Flows. See DeviceOwner.rawFlowRefs. */
   rawFlowRefs(): unknown { return []; }
@@ -110,7 +117,18 @@ export abstract class LightkeeperDevice<
 
   // ---- SDK entry points ----------------------------------------------------
 
+  /** Set while this device's "Lights" row follows renames and room changes. */
+  private unwatchLights: (() => void) | null = null;
+
+  private stopWatchingLights(): void {
+    this.unwatchLights?.();
+    this.unwatchLights = null;
+  }
+
   override async onInit(): Promise<void> {
+    // Before the first await, so an uninit during a slow start finds it to undo.
+    // A refresh arriving before the runtime is registered does nothing.
+    this.unwatchLights = this.app.lightsLists.watch(() => this.lifecycle.refreshLights());
     if (this.withPauseSwitch) {
       this.registerCapabilityListener('onoff', async (value: boolean) => this.lifecycle.setEnabled(value));
     }
@@ -119,9 +137,9 @@ export abstract class LightkeeperDevice<
 
   /**
    * The gear on the device's page. The three engine drivers declare a control
-   * mode and a Transition, a schedule declares "Check that lights came on", and
-   * a Light Remote declares nothing — so it never gets here, and would change
-   * nothing if it did.
+   * mode and a Transition, and a schedule declares "Check that lights came on".
+   * The "Lights" row all five carry is read-only, and is the only one a Light
+   * Remote has, so a Light Remote never gets here.
    */
   override async onSettings({ newSettings, changedKeys }: {
     oldSettings: Record<string, unknown>;
@@ -141,10 +159,12 @@ export abstract class LightkeeperDevice<
   }
 
   override async onDeleted(): Promise<void> {
+    this.stopWatchingLights();
     return this.lifecycle.deleted();
   }
 
   override async onUninit(): Promise<void> {
+    this.stopWatchingLights();
     return this.lifecycle.uninit();
   }
 

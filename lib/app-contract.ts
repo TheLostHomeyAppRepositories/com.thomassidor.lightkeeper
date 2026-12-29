@@ -6,6 +6,7 @@ import type { IntakeRecord } from './bridge/bridge-event-intake';
 import type { HomeyApiService } from './homey-api-service';
 import type { CatalogStats, DeviceCatalog } from './device-catalog';
 import type { CardCatalogueStats, FlowCardCatalogue } from './flow-card-catalogue';
+import type { LightsListRefresher } from './devices/lights-list';
 import type { SourceDiscoveryService } from './source-discovery-service';
 import type { FlowBridgeManager } from './bridge/flow-bridge-manager';
 import type { HealthMonitor } from './runtime/health-monitor';
@@ -49,6 +50,8 @@ export interface LightkeeperApp {
   readonly credentials: CredentialService;
   readonly api: HomeyApiService;
   readonly catalog: DeviceCatalog;
+  /** What a device asks to be told by when a lamp or a room changes, for its "Lights" row. */
+  readonly lightsLists: LightsListRefresher;
   /**
    * The one flow card catalogue. On the public surface for `/diagnostics`,
    * which reports how often the card reads happen. Asking it for cards from a

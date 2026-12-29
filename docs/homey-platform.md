@@ -1914,6 +1914,12 @@ the phone honours one. Two consequences worth knowing:
   the handler resolves, and a throw from it refuses the save and shows the message — which is how a
   mode the device type cannot take is refused, translated in the device layer.
 
+- **A `label` setting is the read-only one**, and `setSettings` writes it like any other. It is how
+  every device lists its lights (`lib/devices/lights-list.ts`). Homey tells an app nothing when a
+  setting's SUBJECT changes, so that row is rewritten from the catalogue's device and zone events,
+  and only when it differs: a settings write emits `device.update` for our own device, so an
+  unconditional one would answer itself for ever.
+
 **A custom capability's icon is a file, and Homey's own are borrowable as files only.** `icon` takes
 an app path and `validate` checks it exists case-exactly (`lib/App/index.js`); there is no way to
 name a system capability's icon, and `capabilitiesOptions` has none (§10). Athom's capability
