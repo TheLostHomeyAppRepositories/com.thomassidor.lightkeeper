@@ -105,11 +105,15 @@ about it. The next release still owes it the full pass.
 
 **1.2.0 — every device's Settings lists its lights.** A read-only row on all five device types. The
 suite proves what is written and when; T220-T222 are what the phone draws, and are listed first.
-This release is also the one that owes `homey-api` 3.21.3 its full pass.
+T220 was run on 29 December 2026, after a plain install over 1.1.3: all twelve devices came back in
+the state they were in, the stored key stayed valid, and `device.update` stopped arriving once the
+rows were written, so the row does not answer itself. T221 and T222 have not been run. The full pass
+for `homey-api` 3.21.3 was skipped again, by Thomas's choice; the next release still owes it.
 
 ### 1.2.0 — The lights in each device's Settings
 
-- [ ] **T220** **Devices from before the update have it.** After the install, open the gear on one
+- [x] **T220** **Devices from before the update have it.** *(29 December 2026: every type but a
+      schedule, which that Homey has none of; the phone looked at on circadian lights.)* After the install, open the gear on one
       device of each type you have. *Lights* is the first row, names the right lamps, and cannot be
       edited. A long list is readable in full, not cut off. A Light Remote has a gear and only this
       row. The mode and Transition of the others are what they were.

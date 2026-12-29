@@ -575,7 +575,8 @@ Nothing else in the reference has been re-checked.
 - **`homey-api` is pinned exactly at `3.21.3`** — no caret. **3.21.3 has not had its hardware
   pass yet:** dependabot's bump was merged on 14 December 2026 on green CI alone (Thomas chose to
   keep it), and 1.1.3 was uploaded with it on 25 December 2026 without that pass, again by choice:
-  only T218 and T219 were run, on 13.7.1-rc.5. The next release's step 5 still owes it the full
+  only T218 and T219 were run, on 13.7.1-rc.5. 1.2.0 was uploaded on 29 December 2026 the same way,
+  with only T220 run. The next release's step 5 still owes it the full
   pass on hardware. 3.21.0
   was taken from dependabot on 25 October 2026 with a full hardware pass on firmware 13.5.3 (122 OK, 0 failed — the same as
   3.19.2 that morning, including T35-T41, the credential lines). The diff from 3.19.2 that
