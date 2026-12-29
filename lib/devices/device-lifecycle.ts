@@ -22,7 +22,7 @@ import { LIGHTS_SETTING, lightsText } from './lights-list';
 export const TRANSITION_SETTING = 'transition';
 
 /**
- * A schedule's "Check that lights came on" checkbox — the only setting a
+ * A schedule's "Check that lights came on" checkbox — the only choice a
  * schedule has, and the only BOOLEAN one in the app. See `SchedulePlan.confirmOn`.
  */
 export const CONFIRM_ON_SETTING = 'confirmOn';

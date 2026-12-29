@@ -7,6 +7,21 @@ already added working as you set it up. Anything that would need Homey's **Repai
 adding a device again, or losing a setting you chose arrives only as a new major version, and its
 entry here says exactly what. [More in the FAQ](FAQ.md#is-this-finished).
 
+## 1.2.0
+
+**Every device's Settings now lists the lights it works with.** Asked for in the community thread:
+to see which lamps a circadian light drives you had to open Repair and walk through its screens.
+The gear on the device's page now opens on a *Lights* row with their names, on all five device types.
+
+- **It is read-only.** The lights are still chosen in Repair, and the row says so.
+- **It stays true.** It is written when the app starts and after a Repair, and again within about a
+  second when a light is renamed, removed or, for a device set to a whole room, moved in or out.
+  Devices you already have show it as soon as the update is in; nothing needs setting up again.
+- **It lists what Homey can still find.** A light that was deleted from Homey drops off the list,
+  while the device's own page goes on saying that one of its lights is unavailable.
+- **A Light Remote has a Settings page for the first time**, holding this row alone. It lists every
+  light the remote was given, including when a button is set to only some of them.
+
 ## 1.1.3
 
 **A Circadian light or a Colour Curve Light over ordinary dimmable bulbs works.** Reported in the

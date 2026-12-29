@@ -103,6 +103,22 @@ state and the writes; T218 and T219 are the same on a real dim-only lamp, and ar
 came back in the state it was in and the stored key stayed valid, and that is all hardware has said
 about it. The next release still owes it the full pass.
 
+**1.2.0 — every device's Settings lists its lights.** A read-only row on all five device types. The
+suite proves what is written and when; T220-T222 are what the phone draws, and are listed first.
+This release is also the one that owes `homey-api` 3.21.3 its full pass.
+
+### 1.2.0 — The lights in each device's Settings
+
+- [ ] **T220** **Devices from before the update have it.** After the install, open the gear on one
+      device of each type you have. *Lights* is the first row, names the right lamps, and cannot be
+      edited. A long list is readable in full, not cut off. A Light Remote has a gear and only this
+      row. The mode and Transition of the others are what they were.
+- [ ] **T221** **It follows a rename and a Repair.** Rename one of the lamps in Homey, wait a few
+      seconds and open Settings again: the new name is there. Change the lights in Repair and save:
+      the list matches.
+- [ ] **T222** **Saving another setting leaves it alone.** Change the Transition in Settings and
+      save. The list still names the same lamps.
+
 ### 1.1.0 — Check that lights came on
 
 - [x] **T208** **Off by default, and an existing schedule is unchanged.** After the install, every

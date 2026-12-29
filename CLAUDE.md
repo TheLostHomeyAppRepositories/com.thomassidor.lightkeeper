@@ -169,7 +169,9 @@ lib/
                                 screens draw — pure apart from the one reader that fetches it
   devices/                      the device layer: DeviceLifecycle (plain, testable),
                                 LightkeeperDevice (the Homey.Device shell) and LightkeeperDriver,
-                                the Homey.Driver shell all five drivers extend — see platform §13
+                                the Homey.Driver shell all five drivers extend — see platform §13.
+                                lights-list.ts keeps the read-only "Lights" row in Settings true
+                                when a lamp is renamed or moves room
   time/                         wall-clock minutes and the Homey's local clock
   validation/                   guards, the four plan validators, pairing DTO checks
   pairing/                      the light picker, the SENSOR picker, the remote picker, the
@@ -328,11 +330,12 @@ locales/                        all user-facing strings, one file per language �
                                 because every `dim` and `light_*` in homey-lib is setable, which
                                 would draw a slider nothing honours (platform §18). Each names
                                 its icon — Athom's own, shipped as files in assets/capabilities/
-  drivers/settings/             the two device SETTINGS the three engine drivers `$extends`: the
+  drivers/settings/             the device SETTINGS the drivers `$extends`. lights: the read-only
+                                list of lamps, on all five. On the three engine drivers, the
                                 review screen's control choice and the Transition. Settings, not
                                 a picker capability: Homey opened the device on the picker.
                                 And confirmOn, a schedule's "Check that lights came on" — its
-                                only setting, opt-in, stored on the plan only when true
+                                only choice, opt-in, stored on the plan only when true
   flow/actions/                 the three internal bridge cards, plus set_lights — the one card
                                 this app offers rather than writes
 assets/                         the app's own icon and store images, all generated — except
