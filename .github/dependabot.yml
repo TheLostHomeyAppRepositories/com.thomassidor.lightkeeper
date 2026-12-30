@@ -8,7 +8,7 @@
 # npm groups the routine dev-dependency traffic into one PR per week, and
 # deliberately groups NOTHING else. This app has exactly one runtime dependency
 # — homey-api, pinned EXACTLY at the version verified on real hardware (see
-# CLAUDE.md, "Pinned versions"). Its bumps are NOT routine: taking one means
+# docs/dependencies.md). Its bumps are NOT routine: taking one means
 # re-running the hardware pass, so they are opened for a human to judge rather
 # than merged on green CI.
 version: 2

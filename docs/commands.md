@@ -148,9 +148,23 @@ Docker container; `--remote` uploads and runs it on the Homey, which is the only
 anything touching app-scoped permissions.
 
 **`× Missing File` on install is a transient server-side refusal — retry the same command.** Do not
-reach for `--clean`: three occurrences on the same Homey, and two of the recoveries did not involve
-it. [CLAUDE.md → Running it on a real Homey](../CLAUDE.md#running-it-on-a-real-homey) has the table
-and what was ruled out.
+reach for `--clean`. The message comes from the Homey (the string is nowhere in `node_modules/homey/`
+or `node_modules/homey-lib/`), after every local step has passed. Three times on the same Homey:
+
+| When | What was run | Outcome |
+|---|---|---|
+| 0.4.0, August 2026 | plain `install` failed; `install --clean` | succeeded |
+| 0.4.0, 25 August 2026 | `install --clean` failed; plain `install` | succeeded |
+| 0.5.1, 2 September 2026 | plain `install` failed; **plain `install`** | succeeded |
+
+So `--clean` is not the variable. It does not make the build fresh either: `.homeybuild` is wiped on
+every run. It is a flag about the app's data ON the Homey, so a clean install can take the stored API
+key with it, and a plain one does not.
+
+Ruled out on the third occurrence, before the retry: a stale or incomplete build tree, asset paths
+that differ only by case (check those against a real directory listing, because `fs.existsSync` is
+case-insensitive on Windows), and the dangling references in the shipped `tsconfig.test.json`, which
+nothing on a Homey reads.
 
 **`npm run validate` is the only local command that regenerates `app.json`**, so it is a required
 release step and not just a check. `app.json` is generated from `.homeycompose/` — never hand-edit
@@ -487,7 +501,7 @@ own header and in every report, under `cannotAnswer`.
 
 ## Releasing
 
-The full checklist is [CLAUDE.md → Releasing a version](../CLAUDE.md#releasing-a-version) — the
+The full checklist is [`releasing.md`](releasing.md) — the
 version lives in four files and every user-visible change ships three changelog entries. **The
 version number itself only moves when somebody asks for it**; a changelog entry goes under the
 version that is already there. The commands, in order:
@@ -519,4 +533,4 @@ npm audit --omit=dev
 `--omit=dev` is the meaningful run: devDependencies are not bundled into a Homey app, and the pinned
 CLI brings a large tool tree that never reaches one. The shipped tree's four accepted moderate
 findings, and why each pin is what it is, are in
-[CLAUDE.md → Pinned versions](../CLAUDE.md#pinned-versions-and-why-each-one-is-pinned).
+[`dependencies.md`](dependencies.md).

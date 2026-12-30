@@ -243,7 +243,7 @@ three transports, and over 2300 unit tests. [How well tested is this?](FAQ.md#ho
 
 ## Contributing
 
-Start with **[CONTRIBUTING.md](CONTRIBUTING.md)**. [`CLAUDE.md`](CLAUDE.md) has the architecture,
+Start with **[CONTRIBUTING.md](CONTRIBUTING.md)**. [`CLAUDE.md`](CLAUDE.md) has the rules,
 [`docs/homey-platform.md`](docs/homey-platform.md) how Homey really behaves, and
 [`docs/README.md`](docs/README.md) the rest. Attach the diagnostics export (Homey settings →
 Lightkeeper → **Copy for a bug report**) to bug reports.

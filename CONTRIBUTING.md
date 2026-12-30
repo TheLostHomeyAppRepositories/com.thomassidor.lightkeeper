@@ -2,9 +2,10 @@
 
 Thanks for taking a look. This is a small app with a specific shape, and two files hold that shape:
 
-- **[`CLAUDE.md`](CLAUDE.md)** — the architecture, the conventions, and how to release. Read it
-  before changing anything.
-- **[`docs/homey-platform.md`](docs/homey-platform.md)** — seventeen numbered sections on how Homey
+- **[`CLAUDE.md`](CLAUDE.md)** — the rules: the conventions, the safety properties, and what to read
+  before what. Read it before changing anything, and then the file in
+  [`.claude/rules/`](.claude/rules) for the part you are changing.
+- **[`docs/homey-platform.md`](docs/homey-platform.md)** — eighteen numbered sections on how Homey
   *actually* behaves, every one established against real hardware and documented nowhere else. The
   code cites it as `platform §n`.
 
@@ -50,7 +51,7 @@ npm run validate         # homey app validate --level publish, CLI pinned
 **Use `homey app install`, not `homey app run`.** `run` creates a debug session and uninstalls the
 app when the CLI exits, taking its app settings with it — including the stored API key. Pairing
 against an ended session gives screens that render and do nothing. If you do use `run`, `--remote`
-is not optional. See [CLAUDE.md → Running it on a real Homey](CLAUDE.md#running-it-on-a-real-homey),
+is not optional. See [docs/commands.md → On a real Homey](docs/commands.md#on-a-real-homey),
 which also has the `Missing File` / `--clean` trap.
 
 **Do not share an API key between the app and an external script.** A key embeds a session id, and
@@ -74,7 +75,7 @@ docs/                 the platform reference, privacy, review notes, localisatio
 artwork/              every graphic's source, and the script that exports them
 ```
 
-[CLAUDE.md → Layout](CLAUDE.md#layout) has the full file-by-file tree.
+[`docs/layout.md`](docs/layout.md) has the full file-by-file tree.
 
 ## Before you open a PR
 
@@ -157,8 +158,8 @@ header of that file says why, and what it does not do.
 ## Releasing
 
 **Do not bump the version unless you have been asked to.** Land the work and write the changelog
-entry under the version that is already there; a bump is a separate, explicit decision. Nothing has
-been published yet, so an unasked-for bump only creates an entry somebody has to merge away later.
+entry under the version that is already there; a bump is a separate, explicit decision,
+and an unasked-for one only creates an entry somebody has to merge away later.
 
 Every user-visible change ships **three** changelog entries, because they have three audiences:
 
@@ -171,7 +172,7 @@ Every user-visible change ships **three** changelog entries, because they have t
 `test/unit/release-metadata.test.ts` fails if any of them is missing the current version, or if the
 four copies of the version number disagree. The full checklist — including that `npm run validate`
 is what regenerates `app.json`, so it is a required step and not just a check — is in
-[CLAUDE.md → Releasing a version](CLAUDE.md#releasing-a-version).
+[`docs/releasing.md`](docs/releasing.md).
 
 ## Reporting a bug
 

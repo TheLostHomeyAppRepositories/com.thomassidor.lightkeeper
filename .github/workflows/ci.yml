@@ -30,9 +30,9 @@ jobs:
 
       # 22 for install, checks and tests: Homey runs apps on Node 22 on every
       # platform since firmware 12.9.0 (apps.developer.homey.app, "Node.js").
-      # homey-api 3.21.3 declares engines.node >= 24, which npm only warns
-      # about. It is pinned exactly in package.json; 3.21.0 before it was
-      # verified on real hardware, 3.21.3 is not yet (CLAUDE.md). The CLI is another matter: see the switch to
+      # homey-api is pinned exactly in package.json; 3.21.0 was verified
+      # on real hardware, 3.21.3 is not yet (docs/dependencies.md). The CLI is
+      # another matter: see the switch to
       # 24 before "Validate Homey app".
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -49,11 +49,11 @@ jobs:
       # through sharp and libvips) that a Homey never sees, and failing CI on
       # those would train everyone to ignore this step.
       #
-      # `--audit-level=high` tolerates the four accepted moderates CLAUDE.md
-      # records — one chain, parseuri → engine.io-client → socket.io-client,
+      # `--audit-level=high` tolerates the four accepted moderates
+      # docs/dependencies.md records — one chain, parseuri → engine.io-client → socket.io-client,
       # reached only through homey-api, with no upstream fix to take and a
-      # downgrade of homey-api as npm's only suggestion. CLAUDE.md says
-      # "re-check at each dependency bump"; nothing did, so a new HIGH in the
+      # downgrade of homey-api as npm's only suggestion. That file says
+      # "look again at each dependency bump"; nothing did, so a new HIGH in the
       # shipped tree would have landed green on a dependabot PR.
       - name: Audit the shipped dependency tree
         run: npm audit --omit=dev --audit-level=high
@@ -94,7 +94,7 @@ jobs:
       # Validates app.json, the compose sources, drivers, flow cards and
       # locales at the same level the App Store applies on submission.
       #
-      # The CLI is a devDependency at exactly 4.6.1 and runs from the
+      # The CLI is an exact devDependency and runs from the
       # lockfile: an unpinned `npx homey` silently changes what "publish-level
       # valid" means between two runs of the same commit, so a green build
       # stops being evidence of anything. It also means `npm ci` above is the
