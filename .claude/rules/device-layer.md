@@ -17,6 +17,8 @@ paths:
 - **Every Homey entry point uses `module.exports`**: `app.ts`, `api.ts`, every `driver.ts` and
   `device.ts`. Homey `require()`s them and does not unwrap a default export, so `export default` means
   an app that does not start. `lib/` is ordinary ESM-syntax TypeScript.
+- `lib/support/evidence-feature.ts` is the only recorder module `app.ts` and `api.ts` may name: launch
+  builds swap it for a twin without the recorder.
 - There is no class type to import from `app.ts`. `lib/app-contract.ts` writes its public surface down
   by hand and `app.ts` assigns its class to it, so removing a promised member fails at compile time.
 - **`require('homey')` only resolves on a Homey** (platform §13). Rules live in `lib/`, in plain

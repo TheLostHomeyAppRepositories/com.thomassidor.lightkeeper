@@ -42,7 +42,8 @@ Every false override measured so far had a narrower answer than forgiving more: 
 ignored a write by where it ended up, extending the window only while our own burst is still going
 out, and allowing a lamp one report after it comes on. A wider tolerance forgives a real nudge on
 every well-behaved lamp in the house, and a longer window overrules somebody who switches a light on
-and then dims it. The constants and their measurements are in `lib/outputs/target-state-cache.ts`.
+and then dims it. **So a new report of this kind is a new case to recognise, not a bigger number:** start
+from a diagnostics export that shows what was sent and what came back. The constants and their measurements are in `lib/outputs/target-state-cache.ts`.
 
 ## A sensor is one sensor
 

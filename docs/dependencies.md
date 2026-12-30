@@ -2,7 +2,7 @@
 
 **Read this before you change `package.json`, `package-lock.json` or `ci.yml`, answer a dependabot
 pull request, or act on an `npm audit`.** Everything here is pinned to what was verified on
-hardware. Changing the runtime dependency means re-running the hardware pass, not just CI.
+hardware. Changing any of it means re-running the hardware pass, not just CI.
 
 The firmware is the one thing nobody pins, and it moves on its own: re-derive a platform fact when
 it surprises you rather than trusting the note.

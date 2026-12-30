@@ -8,6 +8,7 @@ paths:
   - "lib/runtime/target-health.ts"
   - "lib/pairing/control-choice.ts"
   - "lib/pairing/sensor-picker.ts"
+  - "lib/validation/plans.ts"
   - "drivers/circadian/*.ts"
   - "drivers/curve/*.ts"
   - "drivers/daylight/*.ts"
@@ -20,7 +21,8 @@ They generate no Flows, need no key, and write to lamps themselves (platform §1
 brightness and teardown are in `writing-to-lights.md`.
 
 A circadian light is evaluated by `zoneValueAt()`, zone to zone, each boundary the halfway point of
-its blend; `valueAt()` over points is the curve light's.
+its blend; `valueAt()` over points is the curve light's. `day.html` has its own copy of
+`zoneValueAt()`, and `views/shared/transition-shape.js` one of `shape()`: change both sides.
 
 ## Choosing who writes, and pre-staging
 
@@ -44,7 +46,8 @@ its blend; `valueAt()` over points is the curve light's.
 - **A lamp that refuses a colour while it is off is not a lamp in ill health, and is never counted as
   one.** `PlannedWrite.preStage` keeps that FAILURE out of `unwritableTargets()` (a success still
   counts), and after three refusals running the lamp is not offered a colour until it is next switched
-  on. Both halves ship together.
+  on; after three off-periods declined in full it is left alone for a day
+  (`PRE_STAGE_RETEST_MS`). Both halves ship together.
 - **A Room-sensing Light never switches a lamp on or off, and has no pre-stage option at all.** A
   `dim` write turns an off lamp on. Its review screen offers two of the three choices, and
   `setControl` refuses the third rather than trusting the screen.

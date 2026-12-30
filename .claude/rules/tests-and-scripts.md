@@ -34,7 +34,10 @@ paths:
 deletes its own `[verify] …` devices and does switch the lamps they point at, then restores them.
 `probe-lights.mjs full --yes` writes to the household's own lamps. `diagnostics.mjs`,
 `verify-hardware.mjs memory` and `probe-lights.mjs plan` / `inventory` only read. Use two API keys, one
-session each (platform §2). A script never touches a Lightkeeper device it did not build.
+session each (platform §2). A script never creates, renames or deletes a Lightkeeper device it did not
+build, but two commands reach the household's own: `credential` takes the app's key away and puts it
+back, so every Flow-owning device is in `needs_credential` meanwhile, and `restart` makes every
+Lightkeeper device briefly unavailable.
 
 ## The build, and the evidence recorder
 

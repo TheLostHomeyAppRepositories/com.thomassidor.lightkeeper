@@ -7,6 +7,8 @@ paths:
   - "lib/mapping/**"
   - "lib/runtime/**"
   - "lib/schedules/**"
+  - "app.ts"
+  - ".homeycompose/flow/actions/set_lights.json"
 ---
 
 # Writing to lights, and telling a person from a lamp
@@ -29,6 +31,8 @@ is in the docblock of the constant or function it names. Read that before changi
   that order. A lamp cannot be asked whether it gates. **So filter planned writes per DEVICE, never
   per write:** `light_mode` is a string, a numeric deadband on it compares `NaN` and drops the mode
   write while letting the value through.
+- **`Capability` in the intent planner is the set of things this app WRITES.** Never add a sensor to it
+  (`engines.md`).
 - **Ramps hard-stop after 10 seconds.** Not configurable, never read from settings: release events
   are routinely lost, so a stuck ramp is a certainty.
 - **Nothing survives teardown.** No timer, subscription, ramp or queued write outlives its runtime.
@@ -41,8 +45,9 @@ is in the docblock of the constant or function it names. Read that before changi
 
 ## Overrides: when a light was changed by hand
 
-All in `lib/outputs/target-state-cache.ts`, used by the circadian and daylight runtimes and by
-`FlowLightWriter`. Do not answer a false override by widening `OVERRIDE_TOLERANCE` or lengthening
+The judging is in `lib/outputs/target-state-cache.ts`, used by the circadian and daylight runtimes and
+by `FlowLightWriter`. `lamp_off` and `dim_zero` are decided in BOTH runtimes, and `expireOverrides()`
+is in `lib/runtime/control-diagnostics.ts` with a wrapper in each: change them together. Do not answer a false override by widening `OVERRIDE_TOLERANCE` or lengthening
 `OVERRIDE_SETTLE_MS`: that overrules real people (`docs/decisions.md`).
 
 - **An override always ends**: at either edge of `onoff`, or after `OVERRIDE_EXPIRY_MS` (4 h).

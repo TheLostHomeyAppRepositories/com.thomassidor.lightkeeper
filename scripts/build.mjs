@@ -92,9 +92,9 @@ export const ROUTE_CALL = "'/evidence";
  * one line and a moment's thought about whether a household should receive it.
  *
  * `eslint.config.mjs` and `tsconfig.test.json` are here deliberately. They ship,
- * they carry `extends`/`include` paths that are not in the archive, and CLAUDE.md
- * argues at length that this is inert and not worth fixing — nothing on the
- * device reads either. They are listed so this check stays a stray-file guard
+ * they carry `extends`/`include` paths that are not in the archive, and
+ * docs/commands.md records that this is inert — nothing on the device reads
+ * either — and not worth fixing. They are listed so this check stays a stray-file guard
  * rather than a reopening of that argument.
  */
 export const EXPECTED_ROOTS = new Set([

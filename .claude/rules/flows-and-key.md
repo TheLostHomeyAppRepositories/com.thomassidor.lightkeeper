@@ -6,6 +6,8 @@ paths:
   - "lib/schedules/**"
   - "lib/profiles/**"
   - "lib/inputs/**"
+  - "lib/mapping/**"
+  - "lib/pairing/mapping-screen.ts"
   - "lib/validation/**"
   - "lib/credential-service.ts"
   - "lib/homey-api-service.ts"
@@ -39,7 +41,8 @@ the app's own token; Flow WRITES use the user's Personal API Key. Never route on
 - **A credential is validated by a real Flow WRITE, never by a read.** A read succeeds on a key that
   cannot write Flows. The token-changed guard in `getWriteClient` stays with it.
 - **A recovered key returns controllers to ready without a restart**
-  (`recoverFromCredentialFailure`). `needs_credential` is the one state a health check may leave.
+  (`recoverFromCredentialFailure`). `needs_credential` is the one state a health re-check may
+  leave downward, because it says that the runtime was sound and only the key was not.
 - **Folder work never blocks a Flow write, and never decides whether the key works.** Every
   `FlowFolderManager` method degrades to "no folder", and every folder write goes through
   `folderWrite()` (`verdict: false`). A folder is presentation, never evidence of ownership.
